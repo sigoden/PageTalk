@@ -1,0 +1,40 @@
+{
+  "name": "page-talk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A browser side panel AI chat that turns the current page into context.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^1.0.0",
+    "@ai-sdk/react": "^2.0.0",
+    "@mozilla/readability": "^0.6.0",
+    "ai": "^5.0.0",
+    "clsx": "^2.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.0.0",
+    "remark-gfm": "^4.0.0",
+    "turndown": "^7.2.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/turndown": "^5.0.5",
+    "@wxt-dev/module-react": "^1.1.0",
+    "playwright-core": "^1.65.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2",
+    "wxt": "^0.20.0"
+  }
+}
