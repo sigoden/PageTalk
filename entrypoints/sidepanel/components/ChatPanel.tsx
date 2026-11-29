@@ -23,7 +23,7 @@ import MessageList from './MessageList';
 import PromptDrawer from './PromptDrawer';
 import SettingsDrawer from './SettingsDrawer';
 import WelcomePanel from './WelcomePanel';
-import { BookIcon, LogoMark, PlusIcon, SettingsIcon } from './icons';
+import { LibraryIcon, LogoMark, PlusIcon, SettingsIcon } from './icons';
 
 type Props = {
   tabId: number;
@@ -413,7 +413,7 @@ export default function ChatPanel({
             onClick={() => setDrawer('prompts')}
             title={t('chat.promptLibrary')}
           >
-            <BookIcon className="h-4 w-4" />
+            <LibraryIcon className="h-4 w-4" />
           </button>
           <button
             type="button"
