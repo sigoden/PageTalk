@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A browser side panel AI chat that turns the current page into context.",
+  "description": "AI chat in your browser side panel, with the page you're reading as context.",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",

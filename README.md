@@ -1,8 +1,10 @@
 # PageTalk
 
-PageTalk is a browser side panel AI chat that turns the current page into conversation context, with a built-in and user-editable prompt library.
+AI chat in your browser's side panel, with the page you're reading as context.
 
-The core idea: a prompt is a first-class shortcut you click to send with the current page, review, and reuse.
+Prompts are the shortcut layer: a built-in library you can edit, plus your own. The ten you use most sit on the welcome screen, one click from being sent with the page.
+
+<img width="2549" height="1476" alt="PageTalk" src="https://github.com/user-attachments/assets/47cc82a3-01d1-4530-92a6-c7a669d63646" />
 
 ## Features
 
@@ -14,22 +16,28 @@ The core idea: a prompt is a first-class shortcut you click to send with the cur
 - **Markdown rendering.** Streaming answers render with GitHub-flavoured Markdown, tables, and code blocks.
 - **English and Chinese UI.** UI copy and built-in prompts follow the browser language by default (English or Simplified Chinese) and can be switched in Settings. The model answers in the language of the latest message.
 
-## Testing
+## Development
+
+### Setup
+
+Requires Node.js 20.12 or newer.
 
 ```bash
-npm test        # Vitest: prompt selection, truncation, and a mocked streaming transport
-npm run build   # Production build
-npm run smoke   # Playwright: real extension, mocked provider, page extraction, session lifecycle
+npm install      # also runs `wxt prepare`
+npm run dev      # WXT dev server, writes to .output/chrome-mv3-dev
 ```
 
-The transport test starts a local OpenAI-compatible server, streams a mocked completion, and asserts that page context is injected only when an attachment ref is present.
+Load the extension once in a Chromium browser: open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and point it at `.output/chrome-mv3-dev` (or `.output/chrome-mv3` for a production build). WXT reloads the extension on rebuild; reload the tab to pick up content-script changes.
 
-The smoke test loads the built extension into Chromium, completes onboarding against a local mock provider, exercises the welcome prompt badges and prompt library, and verifies page extraction, page-context injection, panel reopen restore, and page-reload clearing. It needs a Chromium-based browser that still honours `--load-extension` (Microsoft Edge works; branded Google Chrome may ignore it). Point `CHROME_PATH` at the executable and run headed mode if you want to watch it:
+### Scripts
 
-```bash
-npm run build
-CHROME_PATH="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" HEADED=1 npm run smoke
-```
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development build with hot reload |
+| `npm run build` | Production build in `.output/chrome-mv3` |
+| `npm run zip` | Package the production build for the store |
+| `npm test` | Unit tests (Vitest) |
+| `npm run smoke` | End-to-end smoke test against a real extension load |
 
 ## Known limitations
 
@@ -38,4 +46,3 @@ CHROME_PATH="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" HEADE
 - No conversation history UI and no cross-session persistence by design.
 - Long pages are truncated, not summarized in chunks.
 - No PDF, YouTube transcript, or site-specific extraction yet.
-- Prompt import/export and sharing are not implemented.

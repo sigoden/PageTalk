@@ -6,7 +6,7 @@ export default defineConfig({
   manifest: {
     name: 'PageTalk',
     description:
-      'Turn the current page into context and use prompt shortcuts to talk about it.',
+      "Turn the page you're reading into AI context. Click a prompt to summarize, explain, or translate it — right in your side panel.",
     permissions: ['storage', 'tabs', 'scripting'],
     host_permissions: ['<all_urls>'],
     icons: {
