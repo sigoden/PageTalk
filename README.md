@@ -4,17 +4,17 @@ AI chat in your browser's side panel, with the page you're reading as context.
 
 Prompts are the shortcut layer: a built-in library you can edit, plus your own. The ten you use most sit on the welcome screen, one click from being sent with the page.
 
-<img width="2549" height="1476" alt="PageTalk" src="https://github.com/user-attachments/assets/47cc82a3-01d1-4530-92a6-c7a669d63646" />
+<img width="2309" height="1485" alt="PageTalk" src="https://github.com/user-attachments/assets/cb1c9198-026a-4403-b4c1-927b5b897f20" />
 
 ## Features
 
-- **Page-aware chat.** Opening the panel reads the current page, converts it to Markdown, and shows a context card you can inspect, detach, or refresh.
-- **Prompt shortcuts.** The welcome screen shows up to ten of the most-used active prompts as small badges. Click one to send it immediately with the current page.
-- **Prompt library.** Built-in prompts for summarising, outlining, plain-language explanation, translation, critical reading, and forum viewpoints, plus unlimited user prompts. Every prompt can be enabled or disabled; your own prompts can also be edited or deleted.
-- **Per-tab conversations.** Each tab keeps its own thread while the panel is open. Conversations survive closing and reopening the panel, but intentionally reset on navigation, reload, or tab close.
-- **OpenAI-compatible providers.** Works with OpenAI, DeepSeek, OpenRouter, Ollama, or any custom endpoint that implements the OpenAI chat completions API. Local endpoints can run without an API key.
-- **Markdown rendering.** Streaming answers render with GitHub-flavoured Markdown, tables, and code blocks.
-- **English and Chinese UI.** UI copy and built-in prompts follow the browser language by default (English or Simplified Chinese) and can be switched in Settings. The model answers in the language of the latest message.
+- 📄 **Page-aware chat.** Opening the panel reads the current page, converts it to Markdown, and shows a context card you can inspect, detach, or refresh.
+- ⚡ **Prompt shortcuts.** The welcome screen shows up to ten of your most-used active prompts. Click one to send it with the page.
+- 📚 **Prompt library.** Six built-in prompts (summarize, outline, explain simply, translate, critical read, viewpoints) plus unlimited prompts of your own. Enable or disable any prompt; edit or delete your own.
+- 🧵 **Per-tab conversations.** Each tab has its own thread. Conversations survive closing and reopening the panel, but reset on navigation, reload, or tab close.
+- 🔌 **OpenAI-compatible providers.** Works with OpenAI, DeepSeek, OpenRouter, Ollama, or any compatible endpoint. Local endpoints can run without an API key.
+- 📝 **Markdown rendering.** Streaming answers render with GitHub-flavoured Markdown, tables, and code blocks.
+- 🌐 **English and Chinese UI.** UI copy and built-in prompts follow the browser language and can be switched in Settings. The model replies in the language of your latest message.
 
 ## Development
 
