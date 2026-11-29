@@ -8,7 +8,7 @@ const extensionPath = path.resolve('.output/chrome-mv3');
 const headed = process.env.HEADED === '1';
 
 // Keep in sync with lib/prompts/locales/en.ts.
-const BUILTIN_PROMPT_COUNT = 7;
+const BUILTIN_PROMPT_COUNT = 6;
 
 let lastChatBody = null;
 let server;

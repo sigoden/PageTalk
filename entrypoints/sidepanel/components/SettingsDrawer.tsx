@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MAX_CONTEXT_LIMIT, MIN_CONTEXT_LIMIT } from '../../../lib/defaults';
+import { DEFAULT_SETTINGS, MAX_CONTEXT_LIMIT, MIN_CONTEXT_LIMIT } from '../../../lib/defaults';
 import type { LanguagePreference, Settings } from '../../../lib/types';
 import { useT } from '../hooks/useT';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../lib/ui';
@@ -39,7 +39,9 @@ export default function SettingsDrawer({ open, settings, onSave, onClose }: Prop
   const patch = (value: Partial<Settings>) => setForm((current) => ({ ...current, ...value }));
 
   const handleSave = () => {
-    const parsed = Number.isFinite(form.maxContextChars) ? form.maxContextChars : 24000;
+    const parsed = Number.isFinite(form.maxContextChars)
+      ? form.maxContextChars
+      : DEFAULT_SETTINGS.maxContextChars;
     const maxContextChars = Math.min(
       MAX_CONTEXT_LIMIT,
       Math.max(MIN_CONTEXT_LIMIT, Math.round(parsed)),

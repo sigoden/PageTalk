@@ -1,5 +1,4 @@
-import { Readability } from '@mozilla/readability';
-import { htmlToMarkdown } from '../lib/markdown';
+import { extractContent } from '../lib/extract-html';
 
 const READY_FLAG = '__pagetalkContentScriptReady';
 const DOC_ID = '__pagetalkDocId';
@@ -17,19 +16,13 @@ function readPage(docId: string) {
   let excerpt: string | undefined;
 
   try {
-    const cloned = document.cloneNode(true) as Document;
-    const article = new Readability(cloned, { charThreshold: 200 }).parse();
-    if (article?.content) {
-      markdown = htmlToMarkdown(article.content);
-      title = article.title || title;
-      byline = article.byline ?? undefined;
-      excerpt = article.excerpt ?? undefined;
-    }
+    const extracted = extractContent(document);
+    markdown = extracted.markdown || (document.body?.innerText?.trim() ?? '');
+    title = extracted.title || title;
+    byline = extracted.byline;
+    excerpt = extracted.excerpt;
   } catch {
     // Fall back to plain text below.
-  }
-
-  if (!markdown.trim()) {
     markdown = document.body?.innerText?.trim() ?? '';
   }
 

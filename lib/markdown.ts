@@ -9,9 +9,11 @@ import TurndownService from 'turndown';
  */
 
 const MAX_ALT_CHARS = 160;
-const MEDIA_TAG_LIST = ['img', 'video', 'audio'];
-const MEDIA_TAGS = new Set(MEDIA_TAG_LIST);
+const MEDIA_TAG_LIST: (keyof HTMLElementTagNameMap)[] = ['img', 'video', 'audio'];
+const MEDIA_TAGS = new Set<string>(MEDIA_TAG_LIST);
 const FILE_NAME = /^\S+\.(?:jpe?g|png|gif|webp|avif|svg|mp4|webm|mov|mp3|m4a|wav|ogg)$/i;
+/** Spacer and tracking pixels announce themselves through tiny width/height attributes. */
+const SPACER_MAX_SIZE = 2;
 
 function escapeAttribute(value: string): string {
   return value
@@ -41,10 +43,19 @@ function hasImageSource(node: Element): boolean {
   return src.length > 0 || srcset.length > 0;
 }
 
+function isSpacerImage(node: Element): boolean {
+  return ['width', 'height'].some((name) => {
+    const raw = node.getAttribute(name)?.trim() ?? '';
+    if (!raw) return false;
+    const size = Number.parseInt(raw, 10);
+    return Number.isFinite(size) && size <= SPACER_MAX_SIZE;
+  });
+}
+
 function mediaPlaceholder(node: Element): string {
   const tag = node.nodeName.toLowerCase();
   if (!MEDIA_TAGS.has(tag)) return '';
-  if (tag === 'img' && !hasImageSource(node)) return '';
+  if (tag === 'img' && (!hasImageSource(node) || isSpacerImage(node))) return '';
 
   const alt = cleanAlt(node.getAttribute('alt'));
   return alt ? `<${tag} alt="${escapeAttribute(alt)}" />` : `<${tag} />`;
@@ -57,11 +68,46 @@ function linkText(content: string): string {
     .trim();
 }
 
+/** GFM tables are single-line cells, so nested blocks are flattened. */
+function tableCellText(service: TurndownService, cell: Element): string {
+  return service
+    .turndown(cell.innerHTML)
+    .replace(/\s*\n+\s*/g, ' ')
+    .replace(/\|/g, '\\|')
+    .trim();
+}
+
+function tableToMarkdown(service: TurndownService, node: Element): string {
+  const rows = Array.from((node as HTMLTableElement).rows ?? []);
+  const values = rows
+    .map((row) => Array.from(row.cells ?? []).map((cell) => tableCellText(service, cell)))
+    .filter((cells) => cells.length > 0);
+
+  const header = values.shift();
+  if (!header || header.length === 0) return '';
+
+  const columns = header.length;
+  const line = (cells: string[]) =>
+    `| ${Array.from({ length: columns }, (_, index) => cells[index] ?? '').join(' | ')} |`;
+
+  return [
+    line(header),
+    line(Array.from({ length: columns }, () => '---')),
+    ...values.map(line),
+  ].join('\n');
+}
+
 const turndown = new TurndownService({
   headingStyle: 'atx',
   codeBlockStyle: 'fenced',
   bulletListMarker: '-',
 });
+
+/** Layout tables (HN and friends) must not become GFM, or the page turns into pipes. */
+function isDataTable(node: Element): boolean {
+  // domino returns undefined rather than null when nothing matches.
+  return Boolean(node.querySelector('th, thead, caption'));
+}
 
 turndown.addRule('linkText', {
   filter: 'a',
@@ -71,6 +117,12 @@ turndown.addRule('linkText', {
 turndown.addRule('mediaPlaceholder', {
   filter: MEDIA_TAG_LIST,
   replacement: (_content, node) => mediaPlaceholder(node as Element),
+});
+
+turndown.addRule('table', {
+  filter: 'table',
+  replacement: (content, node) =>
+    isDataTable(node as Element) ? tableToMarkdown(turndown, node as Element) : content,
 });
 
 /** Drops the blank lines left behind by removed media and other empty inline nodes. */

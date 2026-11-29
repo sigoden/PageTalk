@@ -111,6 +111,59 @@ describe('htmlToMarkdown', () => {
     expect(markdown).toContain('first\n\n\nsecond');
   });
 
+  it('drops spacer and tracking images', () => {
+    expect(
+      htmlToMarkdown('<p>Before</p><img src="s.gif" width="0" height="1"><p>After</p>'),
+    ).toBe('Before\n\nAfter');
+    expect(htmlToMarkdown('<img src="pixel.gif" width="1" height="1" alt="tracker">')).toBe('');
+    expect(htmlToMarkdown(`<img src="${CDN}" width="640" alt="Chart">`)).toBe(
+      '<img alt="Chart" />',
+    );
+  });
+
+  it('renders tables as gfm tables', () => {
+    expect(
+      htmlToMarkdown(
+        '<table><thead><tr><th>Name</th><th>Score</th></tr></thead><tbody><tr><td>Ann</td><td>42</td></tr></tbody></table>',
+      ),
+    ).toBe('| Name | Score |\n| --- | --- |\n| Ann | 42 |');
+  });
+
+  it('uses the first row as the header when the table has no thead', () => {
+    expect(
+      htmlToMarkdown('<table><tr><th>Key</th><th>Value</th></tr><tr><td>a</td><td>1</td></tr></table>'),
+    ).toBe('| Key | Value |\n| --- | --- |\n| a | 1 |');
+  });
+
+  it('treats headerless layout tables as plain containers', () => {
+    const markdown = htmlToMarkdown(
+      '<table><tr><td><p>First layout cell</p></td></tr><tr><td><p>Second layout cell</p></td></tr></table>',
+    );
+
+    expect(markdown).toContain('First layout cell');
+    expect(markdown).toContain('Second layout cell');
+    expect(markdown).not.toContain('|');
+  });
+
+  it('escapes pipes and flattens block content inside table cells', () => {
+    expect(
+      htmlToMarkdown(
+        '<table><tr><th>A</th><th>B</th></tr><tr><td>a|b</td><td><p>one</p><p>two</p></td></tr></table>',
+      ),
+    ).toBe('| A | B |\n| --- | --- |\n| a\\|b | one two |');
+  });
+
+  it('keeps a table between paragraphs', () => {
+    const markdown = htmlToMarkdown(
+      '<p>Intro</p><table><tr><th>K</th></tr><tr><td>V</td></tr></table><p>Outro</p>',
+    );
+
+    expect(markdown).toContain('| K |');
+    expect(markdown).toContain('| V |');
+    expect(markdown.indexOf('Intro')).toBeLessThan(markdown.indexOf('| K |'));
+    expect(markdown.indexOf('| V |')).toBeLessThan(markdown.indexOf('Outro'));
+  });
+
   it('returns empty output for empty input', () => {
     expect(htmlToMarkdown('')).toBe('');
     expect(htmlToMarkdown('   ')).toBe('');

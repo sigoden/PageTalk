@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   persistKey: true,
   temperature: 0.4,
   autoRead: true,
-  maxContextChars: 24000,
+  maxContextChars: 1000000,
   excludedHosts: [],
   onboardingDone: false,
   language: 'auto',

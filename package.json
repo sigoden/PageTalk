@@ -15,7 +15,6 @@
   "dependencies": {
     "@ai-sdk/openai-compatible": "^1.0.0",
     "@ai-sdk/react": "^2.0.0",
-    "@mozilla/readability": "^0.6.0",
     "ai": "^5.0.0",
     "clsx": "^2.1.1",
     "react": "^19.0.0",
@@ -31,6 +30,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/turndown": "^5.0.5",
     "@wxt-dev/module-react": "^1.1.0",
+    "linkedom": "^0.18.15",
     "playwright-core": "^1.65.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0",
