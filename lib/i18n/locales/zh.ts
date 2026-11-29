@@ -114,7 +114,7 @@ export const zh: Record<MessageKey, string> = {
   'editor.errorName': '请填写 Prompt 名称',
   'editor.errorBody': '请填写 Prompt 正文',
   'editor.cancel': '取消',
-  'editor.savePrompt': '保存 Prompt',
+  'editor.savePrompt': '保存',
 
   'settings.title': '设置',
   'settings.subtitle': '模型、上下文与隐私',

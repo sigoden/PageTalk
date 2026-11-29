@@ -194,7 +194,7 @@ async function main() {
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.fill('#pt-name', '测试提示');
     await page.fill('#pt-body', '这是一个测试 Prompt');
-    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await page.getByText('测试提示').first().waitFor({ timeout: 5000 });
     console.log('prompt creation passed');
 
@@ -204,14 +204,14 @@ async function main() {
       .getByTitle('Edit')
       .click();
     await page.fill('#pt-name', '测试提示 2');
-    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await page.getByText('测试提示 2').first().waitFor({ timeout: 5000 });
     console.log('prompt edit passed');
 
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.fill('#pt-name', '待删除');
     await page.fill('#pt-body', '删除我');
-    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await page.getByText('待删除').first().waitFor({ timeout: 5000 });
 
     page.once('dialog', (dialog) => {
@@ -258,13 +258,13 @@ async function main() {
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.fill('#pt-name', '额外一');
     await page.fill('#pt-body', '额外一正文');
-    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await page.getByText('额外一').first().waitFor({ timeout: 5000 });
 
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.fill('#pt-name', '额外二');
     await page.fill('#pt-body', '额外二正文');
-    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     await page.getByText('额外二').first().waitFor({ timeout: 5000 });
     await page.getByTitle('Close').click();
 

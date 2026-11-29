@@ -202,26 +202,6 @@ export default function PromptDrawer({
                 </button>
 
                 <div className="flex shrink-0 items-center gap-0.5 pr-1">
-                  <button
-                    type="button"
-                    className={cn(
-                      'relative h-4 w-7 shrink-0 rounded-full transition',
-                      prompt.enabled ? 'bg-blue-600' : 'bg-zinc-200 dark:bg-zinc-700',
-                    )}
-                    onClick={() => onTogglePrompt(prompt)}
-                    title={
-                      prompt.enabled ? t('drawer.disablePrompt') : t('drawer.enablePrompt')
-                    }
-                    aria-pressed={prompt.enabled}
-                  >
-                    <span
-                      className={cn(
-                        'absolute top-0.5 h-3 w-3 rounded-full bg-white transition',
-                        prompt.enabled ? 'left-3.5' : 'left-0.5',
-                      )}
-                    />
-                  </button>
-
                   {prompt.source === 'user' && (
                     <>
                       <button
@@ -246,6 +226,26 @@ export default function PromptDrawer({
                       </button>
                     </>
                   )}
+
+                  <button
+                    type="button"
+                    className={cn(
+                      'relative h-4 w-7 shrink-0 rounded-full transition',
+                      prompt.enabled ? 'bg-blue-600' : 'bg-zinc-200 dark:bg-zinc-700',
+                    )}
+                    onClick={() => onTogglePrompt(prompt)}
+                    title={
+                      prompt.enabled ? t('drawer.disablePrompt') : t('drawer.enablePrompt')
+                    }
+                    aria-pressed={prompt.enabled}
+                  >
+                    <span
+                      className={cn(
+                        'absolute top-0.5 h-3 w-3 rounded-full bg-white transition',
+                        prompt.enabled ? 'left-3.5' : 'left-0.5',
+                      )}
+                    />
+                  </button>
                 </div>
               </div>
             );

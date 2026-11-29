@@ -115,7 +115,7 @@ export const en = {
   'editor.errorName': 'Enter a prompt name',
   'editor.errorBody': 'Enter the prompt body',
   'editor.cancel': 'Cancel',
-  'editor.savePrompt': 'Save prompt',
+  'editor.savePrompt': 'Save',
 
   'settings.title': 'Settings',
   'settings.subtitle': 'Model, context, and privacy',
