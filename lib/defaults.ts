@@ -44,7 +44,6 @@ export const DEFAULT_SETTINGS: Settings = {
   autoRead: true,
   maxContextChars: 24000,
   excludedHosts: [],
-  clickToSend: false,
   onboardingDone: false,
   language: 'auto',
 };

@@ -17,7 +17,6 @@ export type Settings = {
   autoRead: boolean;
   maxContextChars: number;
   excludedHosts: string[];
-  clickToSend: boolean;
   onboardingDone: boolean;
   language: LanguagePreference;
 };
@@ -28,22 +27,16 @@ export type PromptSource = 'builtin' | 'user';
 
 export type Prompt = {
   id: string;
-  libraryId: string;
   name: string;
   icon: string;
-  description: string;
   body: string;
   source: PromptSource;
+  enabled: boolean;
   createdAt: number;
   updatedAt: number;
 };
 
-export type Library = {
-  id: string;
-  name: string;
-  description: string;
-  source: PromptSource;
-};
+export type BuiltinPromptSeed = Pick<Prompt, 'id' | 'name' | 'icon' | 'body'>;
 
 export type AttachmentRef = {
   id: string;

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { browser } from 'wxt/browser';
-import { getBuiltinLibraries, getBuiltinPrompts } from '../../../lib/builtin';
+import { getBuiltinPrompts } from '../../../lib/prompts';
 import { extractPage, getSelection, truncateMarkdown } from '../../../lib/extract';
-import { getUserLibrary } from '../../../lib/prompt-utils';
+import { selectWelcomePrompts, sortPrompts } from '../../../lib/prompt-utils';
 import { deleteStoredSession, saveStoredSession } from '../../../lib/session';
 import { useAppStore } from '../../../lib/store';
 import { createChatTransport } from '../../../lib/transport';
@@ -22,6 +22,7 @@ import ContextCard from './ContextCard';
 import MessageList from './MessageList';
 import PromptDrawer from './PromptDrawer';
 import SettingsDrawer from './SettingsDrawer';
+import WelcomePanel from './WelcomePanel';
 import { BookIcon, LogoMark, PlusIcon, SettingsIcon } from './icons';
 
 type Props = {
@@ -49,12 +50,12 @@ export default function ChatPanel({
   const settings = useAppStore((state) => state.settings);
   const userPrompts = useAppStore((state) => state.userPrompts);
   const usage = useAppStore((state) => state.usage);
-  const disabledLibraries = useAppStore((state) => state.disabledLibraries);
+  const disabledPrompts = useAppStore((state) => state.disabledPrompts);
   const saveSettings = useAppStore((state) => state.saveSettings);
   const upsertPrompt = useAppStore((state) => state.upsertPrompt);
   const deletePrompt = useAppStore((state) => state.deletePrompt);
   const bumpUsage = useAppStore((state) => state.bumpUsage);
-  const toggleLibrary = useAppStore((state) => state.toggleLibrary);
+  const togglePrompt = useAppStore((state) => state.togglePrompt);
 
   const [page, setPage] = useState<LoadedPage | null>(initialPage);
   const [pageLoading, setPageLoading] = useState(false);
@@ -108,30 +109,24 @@ export default function ChatPanel({
     }
   }, [chat, initialSession]);
 
-  const libraries = useMemo(
-    () => [...getBuiltinLibraries(language), getUserLibrary(language)],
-    [language],
-  );
-  const libraryNames = useMemo(
-    () => Object.fromEntries(libraries.map((library) => [library.id, library.name])),
-    [libraries],
+  const builtinPrompts = useMemo(
+    () => getBuiltinPrompts(language, disabledPrompts),
+    [language, disabledPrompts],
   );
 
-  const builtinPrompts = useMemo(() => getBuiltinPrompts(language), [language]);
+  const allPrompts = useMemo(
+    () => [...builtinPrompts, ...userPrompts],
+    [builtinPrompts, userPrompts],
+  );
 
-  const composerPrompts = useMemo(
-    () => [
-      ...builtinPrompts.filter(
-        (prompt) => !disabledLibraries.includes(prompt.libraryId),
-      ),
-      ...userPrompts,
-    ],
-    [builtinPrompts, disabledLibraries, userPrompts],
+  const welcomePrompts = useMemo(
+    () => selectWelcomePrompts(allPrompts, usage, language),
+    [allPrompts, usage, language],
   );
 
   const drawerPrompts = useMemo(
-    () => [...builtinPrompts, ...userPrompts],
-    [builtinPrompts, userPrompts],
+    () => sortPrompts(allPrompts, usage, language),
+    [allPrompts, usage, language],
   );
 
   useEffect(() => {
@@ -244,11 +239,7 @@ export default function ChatPanel({
     }
   };
 
-  const handlePromptSelected = (prompt: Prompt) => {
-    bumpUsage(prompt.id);
-  };
-
-  const handleSend = async (text: string, _promptId?: string) => {
+  const handleSend = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     if (sendingRef.current) return;
@@ -345,15 +336,14 @@ export default function ChatPanel({
     });
   };
 
-  const usePromptFromDrawer = async (prompt: Prompt) => {
-    const rendered = prompt.body.trim();
-    const next = draft.trim() ? `${draft}\n\n${rendered}` : rendered;
-    setDraft(next);
-    await handlePromptSelected(prompt);
-    if (settings.clickToSend) {
-      await handleSend(next, prompt.id);
-    }
+  const handlePromptSend = (prompt: Prompt) => {
+    if (sendingRef.current) return;
+    if (chat.status === 'submitted' || chat.status === 'streaming') return;
+    bumpUsage(prompt.id);
+    void handleSend(prompt.body);
   };
+
+  const busy = chat.status === 'submitted' || chat.status === 'streaming';
 
   const persistRef = useRef<() => void>(() => {});
   persistRef.current = () => {
@@ -448,40 +438,40 @@ export default function ChatPanel({
         onRefresh={() => void reloadPage()}
       />
 
-      <MessageList
-        messages={chat.messages}
-        status={chat.status}
-        error={chat.error}
-        onRetry={handleRetry}
-        onClearError={chat.clearError}
-      />
+      {chat.messages.length === 0 && !chat.error ? (
+        <WelcomePanel
+          prompts={welcomePrompts}
+          busy={busy}
+          onSend={handlePromptSend}
+        />
+      ) : (
+        <MessageList
+          messages={chat.messages}
+          status={chat.status}
+          error={chat.error}
+          onRetry={handleRetry}
+          onClearError={chat.clearError}
+        />
+      )}
 
       <Composer
         draft={draft}
         onDraftChange={setDraft}
-        onSend={(text, promptId) => void handleSend(text, promptId)}
+        onSend={(text) => void handleSend(text)}
         onStop={chat.stop}
         status={chat.status}
         selection={selection}
         onRemoveSelection={() => applySelection(null)}
         onAttachSelection={() => void attachSelection()}
-        prompts={composerPrompts}
-        libraries={libraryNames}
-        usage={usage}
-        clickToSend={settings.clickToSend}
-        onPromptSelected={handlePromptSelected}
-        onOpenPromptEditor={() => setDrawer('prompts')}
       />
 
       <PromptDrawer
         open={drawer === 'prompts'}
         onClose={() => setDrawer(null)}
         prompts={drawerPrompts}
-        libraries={libraries}
-        disabledLibraries={disabledLibraries}
         usage={usage}
-        onUse={(prompt) => void usePromptFromDrawer(prompt)}
-        onToggleLibrary={toggleLibrary}
+        onUse={handlePromptSend}
+        onTogglePrompt={togglePrompt}
         onSavePrompt={upsertPrompt}
         onDeletePrompt={deletePrompt}
       />

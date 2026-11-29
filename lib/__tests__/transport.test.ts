@@ -15,7 +15,6 @@ const settings: Settings = {
   autoRead: true,
   maxContextChars: 24000,
   excludedHosts: [],
-  clickToSend: false,
   onboardingDone: true,
   language: 'en',
 };

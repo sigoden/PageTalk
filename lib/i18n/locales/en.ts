@@ -3,9 +3,8 @@ export const en = {
 
   'onboarding.tagline': 'Turn the current page into conversation context',
   'onboarding.step1': 'Open the side panel. The current page is read automatically.',
-  'onboarding.step2.before': 'Type',
-  'onboarding.step2.after':
-    'to choose a built-in prompt and summarize, explain, or analyze a discussion in one click.',
+  'onboarding.step2':
+    'Click a prompt badge on the welcome screen to send it with the current page.',
   'onboarding.step3': 'Or write your own prompts and reuse them anytime.',
   'onboarding.persistKey':
     'Save the key in browser storage. Turn this off to keep it for this session only.',
@@ -63,9 +62,6 @@ export const en = {
   'message.copyTitle': 'Copy answer',
   'message.copied': 'Copied',
   'message.copy': 'Copy',
-  'message.emptyTitle': 'Ask anything about this page',
-  'message.emptyBefore': 'Type',
-  'message.emptyAfter': 'to choose a prompt, or just start asking.',
   'message.preparing': 'Preparing an answer…',
   'message.noContent': 'No content returned',
   'message.thinking': 'Thinking…',
@@ -73,7 +69,7 @@ export const en = {
   'message.retry': 'Retry',
   'message.dismiss': 'Dismiss',
 
-  'composer.placeholder': 'Type / to choose a prompt, or ask anything…',
+  'composer.placeholder': 'Ask anything about this page…',
   'composer.removeSelection': 'Remove selected text',
   'composer.attachSelectionTitle': 'Attach only the selected text instead of the full page',
   'composer.selection': 'Selection only',
@@ -81,53 +77,42 @@ export const en = {
   'composer.stopTitle': 'Stop generating',
   'composer.sendTitle': 'Send',
 
-  'slash.matching': 'Matching “{query}”',
-  'slash.choose': 'Choose a prompt',
-  'slash.keyboard': '↑↓ select · Enter insert',
-  'slash.noMatch': 'No matching prompts',
-  'slash.create': 'Create a prompt',
+  'welcome.title': 'Welcome to PageTalk',
+  'welcome.subtitle': 'Pick a prompt to send with this page, or ask anything below.',
+  'welcome.empty': 'No prompts are enabled. Enable or create one in the prompt library.',
 
   'drawer.title': 'Prompt library',
-  'drawer.subtitle': 'Type / in the composer to use it',
+  'drawer.subtitle': 'Click a prompt to send it right away',
   'drawer.close': 'Close',
   'drawer.new': 'New',
-  'drawer.search': 'Search name or description',
-  'drawer.tab.all': 'All',
-  'drawer.tab.builtin': 'Built-in',
-  'drawer.tab.mine': 'Mine',
+  'drawer.search': 'Search prompts',
   'drawer.noMatch': 'No matching prompts',
   'drawer.empty': 'Nothing here yet',
   'drawer.create': 'Create a prompt',
   'drawer.disabled': 'Disabled',
-  'drawer.disableLibrary': 'Disable this library',
-  'drawer.enableLibrary': 'Enable this library',
+  'drawer.badge.builtin': 'Built-in',
+  'drawer.badge.mine': 'Mine',
+  'drawer.enablePrompt': 'Enable prompt',
+  'drawer.disablePrompt': 'Disable prompt',
   'drawer.usage': 'Used {count} times',
   'drawer.usageOne': 'Used once',
   'drawer.editTitle': 'Edit',
   'drawer.deleteTitle': 'Delete',
   'drawer.deleteConfirm': 'Delete “{name}”?',
-  'drawer.copy': 'Copy',
-  'drawer.copyTitle': 'Duplicate to my prompts',
-  'drawer.copyName': '{name} copy',
 
   'editor.back': 'Back',
   'editor.newTitle': 'New prompt',
   'editor.editTitle': 'Edit prompt',
-  'editor.subtitle': 'Use /name in the composer to insert it quickly',
+  'editor.subtitle': 'Send it from the welcome screen or the prompt library',
   'editor.save': 'Save',
   'editor.icon': 'Icon',
   'editor.name': 'Name',
   'editor.namePlaceholder': 'For example: Quick read',
-  'editor.duplicate':
-    'A prompt with this name already exists. The library name will distinguish them after saving.',
-  'editor.description': 'Description',
-  'editor.descriptionPlaceholder': 'One sentence about what this prompt does',
+  'editor.duplicate': 'A prompt with this name already exists.',
   'editor.body': 'Body',
   'editor.bodyPlaceholder':
     'Describe what the model should do and how to structure the output. Page content and any selection are attached from the chat panel; the body is sent as written, without variables.',
   'editor.errorName': 'Enter a prompt name',
-  'editor.errorNameSlash':
-    'The name cannot contain “/” because it conflicts with commands',
   'editor.errorBody': 'Enter the prompt body',
   'editor.cancel': 'Cancel',
   'editor.savePrompt': 'Save prompt',
@@ -149,9 +134,6 @@ export const en = {
     'When off, the key is kept only for this panel session and is lost when the browser restarts.',
   'settings.autoRead': 'Read the page when the panel opens',
   'settings.autoReadHint': 'Content is sent with a message only when it is attached.',
-  'settings.clickToSend': 'Send immediately after choosing a prompt',
-  'settings.clickToSendHint':
-    'Off by default so you can add your own question first.',
   'settings.temperature': 'Temperature: {value}',
   'settings.maxChars': 'Page limit (characters)',
   'settings.maxCharsHint':
@@ -181,116 +163,6 @@ export const en = {
   'errors.missingModelId': 'Missing model ID. Choose a model in Settings.',
 
   'common.chars': '{value} chars',
-  'common.noDescription': 'No description',
-
-  'library.user.name': 'My prompts',
-  'library.user.description': 'Prompts you created and saved.',
-
-  'builtin.general.name': 'General reading',
-  'builtin.general.description':
-    'Summarize, explain, translate, and extract key points from any page.',
-  'builtin.forum.name': 'Forum discussion',
-  'builtin.forum.description':
-    'Understand what the comments are arguing about and find the genuinely useful replies.',
-  'builtin.longform.name': 'Long reads',
-  'builtin.longform.description':
-    'Break down long articles, separate facts from opinions, and extract action items.',
-
-  'builtin.quickRead.name': 'Should I read it?',
-  'builtin.quickRead.description':
-    'Decide whether the page is worth reading and give three key points.',
-  'builtin.quickRead.body': `Read the page and answer in English:
-
-1. One-sentence verdict: is this page worth reading closely? Why?
-2. Three core points, each under 20 words.
-3. One blind spot, missing perspective, or unstated assumption.`,
-
-  'builtin.explain.name': 'Explain it to me',
-  'builtin.explain.description':
-    'Explain the whole page in plain language, keeping technical terms with notes.',
-  'builtin.explain.body': `Explain this page in language a high-school student can understand:
-
-- Start with one sentence that says what it is about.
-- Then expand in 3-5 points.
-- Keep key terms and add a short explanation in parentheses after each.
-- For abstract ideas, give an everyday example.`,
-
-  'builtin.keyPoints.name': 'Extract key points',
-  'builtin.keyPoints.description': 'Organize the page into a clear, hierarchical list.',
-  'builtin.keyPoints.body': `Turn the page into a hierarchical list of key points:
-
-- No more than 5 top-level points.
-- Each point has at most 3 sub-points.
-- Keep each point under 20 words.
-- Do not add information that is not in the page.`,
-
-  'builtin.translate.name': 'Translate and keep terms',
-  'builtin.translate.description':
-    'Translate following the original structure, with bilingual technical terms.',
-  'builtin.translate.body': `Translate the core content of the page into English:
-
-- Translate paragraph by paragraph following the original structure; do not translate word for word.
-- Keep technical terms in their original form and add a short English explanation in parentheses if needed.
-- At the end, list 5 key terms in both languages.`,
-
-  'builtin.debate.name': 'What are they arguing about?',
-  'builtin.debate.description':
-    'Break down camps, arguments, and the main points of disagreement.',
-  'builtin.debate.body': `This is a forum or discussion page. Analyze it in English:
-
-1. What is the core question being discussed?
-2. How many camps are there? What are the core arguments of each?
-3. What is the most contested point?
-4. Which side has the stronger case? Explain why.`,
-
-  'builtin.bestReplies.name': 'Only high-value replies',
-  'builtin.bestReplies.description': 'Pick the 3 replies that actually carry information.',
-  'builtin.bestReplies.body': `Pick the 3 replies with the most useful information from the discussion:
-
-- Quote or summarize the reply.
-- Explain why it is valuable (new facts, a key rebuttal, first-hand experience, etc.).
-- Ignore pure emotional reactions and repeated points.`,
-
-  'builtin.draftReply.name': 'Help me reply',
-  'builtin.draftReply.description':
-    'Write a measured, reasoned reply based on the discussion.',
-  'builtin.draftReply.body': `Based on the current discussion, write a reply for me:
-
-- State the position first, then give 1-2 concrete reasons.
-- Keep the tone measured and focused on the issue, without sarcasm.
-- Keep it under 150 words.
-- If the same view is already in the discussion, point it out and add a new angle.`,
-
-  'builtin.outline.name': 'Structured outline',
-  'builtin.outline.description':
-    'Generate a hierarchical outline that follows the original logic.',
-  'builtin.outline.body': `Generate a hierarchical outline of the page:
-
-- Organize it by the page's logic, not by the order in which things happen to appear.
-- Summarize each section in one sentence.
-- Mark the author's emphasis and the approximate share of the page.`,
-
-  'builtin.factVsOpinion.name': 'Facts vs. opinions',
-  'builtin.factVsOpinion.description':
-    "Separate verifiable facts, the author's opinions, and questionable claims.",
-  'builtin.factVsOpinion.body': `Analyze the page and output three columns in English:
-
-1. Verifiable facts (data, events, quotes)
-2. The author's opinions and judgments
-3. Questionable or unsupported claims
-
-Cite the source text for each item. If the page is mostly opinion, say so directly.`,
-
-  'builtin.nextActions.name': 'What to do after reading',
-  'builtin.nextActions.description':
-    'Extract action items, open questions, and conclusions worth remembering.',
-  'builtin.nextActions.body': `What should I do after reading this page? List in English:
-
-- Concrete action items (if any)
-- Questions that need further verification
-- 1-2 conclusions worth remembering
-
-If there is nothing to do, say so directly. Do not invent tasks.`,
 
   'error.title': 'PageTalk ran into a problem',
   'error.reload': 'Reload panel',

@@ -144,23 +144,6 @@ export default function SettingsDrawer({ open, settings, onSave, onClose }: Prop
             </span>
           </label>
 
-          <label className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-3.5 w-3.5 rounded border-zinc-300 accent-blue-600"
-              checked={form.clickToSend}
-              onChange={(event) => patch({ clickToSend: event.target.checked })}
-            />
-            <span>
-              <span className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                {t('settings.clickToSend')}
-              </span>
-              <span className="block text-[11px] text-zinc-500">
-                {t('settings.clickToSendHint')}
-              </span>
-            </span>
-          </label>
-
           <div>
             <label className={labelClass} htmlFor="pt-temperature">
               {t('settings.temperature', { value: form.temperature.toFixed(1) })}

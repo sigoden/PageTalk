@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Library, Prompt, PromptSource } from '../../../lib/types';
+import type { Prompt } from '../../../lib/types';
 import { filterPrompts } from '../../../lib/prompt-utils';
 import { cn } from '../../../lib/utils';
 import { useT } from '../hooks/useT';
-import { ghostButtonClass, iconButtonClass, inputClass, primaryButtonClass } from '../lib/ui';
+import { iconButtonClass, inputClass, primaryButtonClass } from '../lib/ui';
 import PromptEditor from './PromptEditor';
 import {
   BookIcon,
@@ -24,31 +24,24 @@ type Props = {
   open: boolean;
   onClose: () => void;
   prompts: Prompt[];
-  libraries: Library[];
-  disabledLibraries: string[];
   usage: Record<string, number>;
   onUse: (prompt: Prompt) => void;
-  onToggleLibrary: (id: string) => void;
+  onTogglePrompt: (prompt: Prompt) => void;
   onSavePrompt: (prompt: Prompt) => void;
   onDeletePrompt: (id: string) => void;
 };
-
-type Tab = 'all' | 'builtin' | 'mine';
 
 export default function PromptDrawer({
   open,
   onClose,
   prompts,
-  libraries,
-  disabledLibraries,
   usage,
   onUse,
-  onToggleLibrary,
+  onTogglePrompt,
   onSavePrompt,
   onDeletePrompt,
 }: Props) {
   const { t } = useT();
-  const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [editor, setEditor] = useState<EditorState | null>(null);
 
@@ -66,23 +59,7 @@ export default function PromptDrawer({
     return () => window.removeEventListener('keydown', handler);
   }, [open, editor, onClose]);
 
-  const visible = useMemo(() => {
-    const byTab = prompts.filter((prompt) => {
-      if (tab === 'builtin') return prompt.source === 'builtin';
-      if (tab === 'mine') return prompt.source === 'user';
-      return true;
-    });
-    return filterPrompts(byTab, query);
-  }, [prompts, tab, query]);
-
-  const grouped = useMemo(() => {
-    return libraries
-      .map((library) => ({
-        library,
-        prompts: visible.filter((prompt) => prompt.libraryId === library.id),
-      }))
-      .filter((group) => group.prompts.length > 0);
-  }, [libraries, visible]);
+  const visible = useMemo(() => filterPrompts(prompts, query), [prompts, query]);
 
   if (!open) return null;
 
@@ -99,7 +76,6 @@ export default function PromptDrawer({
   const handleSave = (prompt: Prompt) => {
     onSavePrompt(prompt);
     setEditor(null);
-    setTab('mine');
   };
 
   if (editor) {
@@ -162,34 +138,10 @@ export default function PromptDrawer({
             </button>
           )}
         </div>
-
-        <div className="mt-2 flex gap-1">
-          {(
-            [
-              ['all', t('drawer.tab.all')],
-              ['builtin', t('drawer.tab.builtin')],
-              ['mine', t('drawer.tab.mine')],
-            ] as Array<[Tab, string]>
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={cn(
-                'rounded-md px-2 py-1 text-[11px] font-medium transition',
-                tab === value
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                  : 'text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800',
-              )}
-              onClick={() => setTab(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-2 py-2">
-        {grouped.length === 0 && (
+        {visible.length === 0 && (
           <div className="px-4 py-10 text-center">
             <BookIcon className="mx-auto h-8 w-8 text-zinc-300 dark:text-zinc-700" />
             <p className="mt-3 text-xs text-zinc-500">
@@ -205,132 +157,100 @@ export default function PromptDrawer({
           </div>
         )}
 
-        {grouped.map(({ library, prompts: items }) => {
-          const enabled = !disabledLibraries.includes(library.id);
-          return (
-            <div key={library.id} className="mb-3">
-              <div className="flex items-start justify-between gap-2 px-2 py-1.5">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
-                      {library.name}
-                    </span>
-                    <span className="text-[10px] text-zinc-400">{items.length}</span>
-                    {!enabled && (
-                      <span className="rounded bg-zinc-100 px-1 text-[9px] text-zinc-500 dark:bg-zinc-800">
-                        {t('drawer.disabled')}
+        <div className="space-y-0.5">
+          {visible.map((prompt) => {
+            const usageCount = usage[prompt.id] ?? 0;
+            return (
+              <div
+                key={prompt.id}
+                className={cn(
+                  'group flex items-center gap-1 rounded-lg px-1 hover:bg-zinc-50 dark:hover:bg-zinc-900',
+                  !prompt.enabled && 'opacity-55',
+                )}
+              >
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-1 items-center gap-2 px-1 py-2 text-left disabled:cursor-not-allowed"
+                  onClick={() => handleUse(prompt)}
+                  disabled={!prompt.enabled}
+                >
+                  <span className="text-base leading-none">{prompt.icon || '✨'}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                        {prompt.name}
                       </span>
-                    )}
-                  </div>
-                  <div className="mt-0.5 text-[10px] text-zinc-400">{library.description}</div>
-                </div>
-                {library.source === 'builtin' && (
+                      <span className="shrink-0 rounded bg-zinc-100 px-1 text-[9px] text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                        {prompt.source === 'builtin'
+                          ? t('drawer.badge.builtin')
+                          : t('drawer.badge.mine')}
+                      </span>
+                      {usageCount > 0 && (
+                        <span className="shrink-0 text-[10px] text-zinc-400">
+                          {t(usageCount === 1 ? 'drawer.usageOne' : 'drawer.usage', {
+                            count: usageCount,
+                          })}
+                        </span>
+                      )}
+                      {!prompt.enabled && (
+                        <span className="shrink-0 rounded bg-zinc-100 px-1 text-[9px] text-zinc-500 dark:bg-zinc-800">
+                          {t('drawer.disabled')}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </button>
+
+                <div className="flex shrink-0 items-center gap-0.5 pr-1">
                   <button
                     type="button"
                     className={cn(
                       'relative h-4 w-7 shrink-0 rounded-full transition',
-                      enabled
-                        ? 'bg-blue-600'
-                        : 'bg-zinc-200 dark:bg-zinc-700',
+                      prompt.enabled ? 'bg-blue-600' : 'bg-zinc-200 dark:bg-zinc-700',
                     )}
-                    onClick={() => onToggleLibrary(library.id)}
-                    title={enabled ? t('drawer.disableLibrary') : t('drawer.enableLibrary')}
-                    aria-pressed={enabled}
+                    onClick={() => onTogglePrompt(prompt)}
+                    title={
+                      prompt.enabled ? t('drawer.disablePrompt') : t('drawer.enablePrompt')
+                    }
+                    aria-pressed={prompt.enabled}
                   >
                     <span
                       className={cn(
                         'absolute top-0.5 h-3 w-3 rounded-full bg-white transition',
-                        enabled ? 'left-3.5' : 'left-0.5',
+                        prompt.enabled ? 'left-3.5' : 'left-0.5',
                       )}
                     />
                   </button>
-                )}
-              </div>
 
-              <div className={cn('space-y-0.5', !enabled && 'opacity-55')}>
-                {items.map((prompt) => {
-                  const usageCount = usage[prompt.id] ?? 0;
-                  return (
-                    <div
-                      key={prompt.id}
-                      className="group flex items-start gap-1 rounded-lg px-1 hover:bg-zinc-50 dark:hover:bg-zinc-900"
-                    >
+                  {prompt.source === 'user' && (
+                    <>
                       <button
                         type="button"
-                        className="flex min-w-0 flex-1 items-start gap-2 px-1 py-2 text-left"
-                        onClick={() => handleUse(prompt)}
+                        className={iconButtonClass}
+                        onClick={() => setEditor({ initial: prompt, isNew: false })}
+                        title={t('drawer.editTitle')}
                       >
-                        <span className="mt-0.5 text-base leading-none">{prompt.icon || '✨'}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-baseline gap-1.5">
-                            <span className="truncate text-xs font-medium text-zinc-800 dark:text-zinc-200">
-                              {prompt.name}
-                            </span>
-                            {usageCount > 0 && (
-                              <span className="shrink-0 text-[10px] text-zinc-400">
-                                {t(
-                                  usageCount === 1 ? 'drawer.usageOne' : 'drawer.usage',
-                                  { count: usageCount },
-                                )}
-                              </span>
-                            )}
-                          </span>
-                          <span className="mt-0.5 block truncate text-[11px] text-zinc-500">
-                            {prompt.description || t('common.noDescription')}
-                          </span>
-                        </span>
+                        <SettingsIcon className="h-3.5 w-3.5" />
                       </button>
-
-                      <div className="flex shrink-0 items-center gap-0.5 pt-1 pr-1 opacity-0 transition group-hover:opacity-100">
-                        {prompt.source === 'user' ? (
-                          <>
-                            <button
-                              type="button"
-                              className={iconButtonClass}
-                              onClick={() => setEditor({ initial: prompt, isNew: false })}
-                              title={t('drawer.editTitle')}
-                            >
-                              <SettingsIcon className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              className={iconButtonClass}
-                              onClick={() => {
-                                if (window.confirm(t('drawer.deleteConfirm', { name: prompt.name }))) {
-                                  onDeletePrompt(prompt.id);
-                                }
-                              }}
-                              title={t('drawer.deleteTitle')}
-                            >
-                              <TrashIcon className="h-3.5 w-3.5" />
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className={ghostButtonClass}
-                            onClick={() =>
-                              setEditor({
-                                initial: {
-                                  ...prompt,
-                                  name: t('drawer.copyName', { name: prompt.name }),
-                                },
-                                isNew: true,
-                              })
-                            }
-                            title={t('drawer.copyTitle')}
-                          >
-                            {t('drawer.copy')}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                      <button
+                        type="button"
+                        className={iconButtonClass}
+                        onClick={() => {
+                          if (window.confirm(t('drawer.deleteConfirm', { name: prompt.name }))) {
+                            onDeletePrompt(prompt.id);
+                          }
+                        }}
+                        title={t('drawer.deleteTitle')}
+                      >
+                        <TrashIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

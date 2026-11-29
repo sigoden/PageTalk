@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { truncateMarkdown } from '../extract';
-import { filterPrompts } from '../prompt-utils';
+import { filterPrompts, selectWelcomePrompts } from '../prompt-utils';
 import type { Prompt } from '../types';
 import { formatChars, isRestrictedUrl, truncateOneLine } from '../utils';
 
 function prompt(overrides: Partial<Prompt>): Prompt {
   return {
     id: 'p1',
-    libraryId: 'general',
     name: 'Quick read',
     icon: '⚡',
-    description: 'Summarize the page',
     body: 'Summarize.',
     source: 'builtin',
+    enabled: true,
     createdAt: 0,
     updatedAt: 0,
     ...overrides,
@@ -40,21 +39,66 @@ describe('truncateMarkdown', () => {
 
 describe('filterPrompts', () => {
   const prompts = [
-    prompt({ id: 'a', name: '速读判断', description: '判断值不值得读' }),
-    prompt({ id: 'b', name: '论坛总结', description: '看大家在争什么' }),
+    prompt({ id: 'a', name: '速读判断' }),
+    prompt({ id: 'b', name: '论坛总结' }),
   ];
 
   it('returns everything for an empty query', () => {
     expect(filterPrompts(prompts, ' ')).toHaveLength(2);
   });
 
-  it('matches names and descriptions case-insensitively', () => {
+  it('matches names case-insensitively', () => {
     expect(filterPrompts(prompts, '论坛').map((item) => item.id)).toEqual(['b']);
-    expect(filterPrompts(prompts, '值不值得').map((item) => item.id)).toEqual(['a']);
+    expect(filterPrompts(prompts, '速读').map((item) => item.id)).toEqual(['a']);
   });
 
   it('returns an empty list when nothing matches', () => {
     expect(filterPrompts(prompts, 'zzz')).toHaveLength(0);
+  });
+});
+
+describe('selectWelcomePrompts', () => {
+  it('keeps only enabled prompts', () => {
+    const prompts = [
+      prompt({ id: 'a', name: 'Active', enabled: true }),
+      prompt({ id: 'b', name: 'Inactive', enabled: false }),
+    ];
+    expect(selectWelcomePrompts(prompts, {}).map((item) => item.id)).toEqual(['a']);
+  });
+
+  it('orders by usage and caps the result at ten', () => {
+    const prompts = Array.from({ length: 12 }, (_, index) =>
+      prompt({ id: `p${index}`, name: `Prompt ${index}` }),
+    );
+    const usage = {
+      p0: 1,
+      p1: 12,
+      p2: 3,
+      p3: 4,
+      p4: 2,
+      p5: 0,
+      p6: 6,
+      p7: 11,
+      p8: 10,
+      p9: 9,
+      p10: 8,
+      p11: 7,
+    };
+
+    const selected = selectWelcomePrompts(prompts, usage);
+    expect(selected).toHaveLength(10);
+    expect(selected.map((item) => item.id)).toEqual([
+      'p1',
+      'p7',
+      'p8',
+      'p9',
+      'p10',
+      'p11',
+      'p6',
+      'p3',
+      'p2',
+      'p4',
+    ]);
   });
 });
 

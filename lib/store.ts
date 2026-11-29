@@ -9,14 +9,14 @@ type AppState = {
   settings: Settings;
   userPrompts: Prompt[];
   usage: Record<string, number>;
-  disabledLibraries: string[];
+  disabledPrompts: string[];
   init: () => Promise<void>;
   saveSettings: (settings: Settings) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   upsertPrompt: (prompt: Prompt) => void;
   deletePrompt: (id: string) => void;
   bumpUsage: (id: string) => void;
-  toggleLibrary: (id: string) => void;
+  togglePrompt: (prompt: Prompt) => void;
 };
 
 let initPromise: Promise<void> | null = null;
@@ -31,28 +31,31 @@ export const useAppStore = create<AppState>((set, get) => ({
   settings: DEFAULT_SETTINGS,
   userPrompts: [],
   usage: {},
-  disabledLibraries: [],
+  disabledPrompts: [],
 
   init: () => {
     if (initPromise) return initPromise;
 
     initPromise = (async () => {
       try {
-        const [storedSettings, userPrompts, usage, disabledLibraries] = await Promise.all([
+        const [storedSettings, userPrompts, usage, disabledPrompts] = await Promise.all([
           readLocal<Settings>('settings', DEFAULT_SETTINGS),
           readLocal<Prompt[]>('userPrompts', []),
           readLocal<Record<string, number>>('promptUsage', {}),
-          readLocal<string[]>('disabledLibraries', []),
+          readLocal<string[]>('disabledPrompts', []),
         ]);
 
         const settings = { ...DEFAULT_SETTINGS, ...storedSettings };
+        const normalizedPrompts = Array.isArray(userPrompts)
+          ? userPrompts.map((prompt) => ({ ...prompt, enabled: prompt.enabled !== false }))
+          : [];
 
         setLanguage(resolveLanguage(settings.language));
         set({
           settings,
-          userPrompts: Array.isArray(userPrompts) ? userPrompts : [],
+          userPrompts: normalizedPrompts,
           usage: usage ?? {},
-          disabledLibraries: Array.isArray(disabledLibraries) ? disabledLibraries : [],
+          disabledPrompts: Array.isArray(disabledPrompts) ? disabledPrompts : [],
           ready: true,
         });
       } catch {
@@ -98,12 +101,23 @@ export const useAppStore = create<AppState>((set, get) => ({
     void writeLocal('promptUsage', next);
   },
 
-  toggleLibrary: (id) => {
-    const current = get().disabledLibraries;
-    const next = current.includes(id)
-      ? current.filter((item) => item !== id)
-      : [...current, id];
-    set({ disabledLibraries: next });
-    void writeLocal('disabledLibraries', next);
+  togglePrompt: (prompt) => {
+    if (prompt.source === 'user') {
+      const next = get().userPrompts.map((item) =>
+        item.id === prompt.id
+          ? { ...item, enabled: !item.enabled, updatedAt: Date.now() }
+          : item,
+      );
+      set({ userPrompts: next });
+      void writeLocal('userPrompts', next);
+      return;
+    }
+
+    const current = get().disabledPrompts;
+    const next = current.includes(prompt.id)
+      ? current.filter((item) => item !== prompt.id)
+      : [...current, prompt.id];
+    set({ disabledPrompts: next });
+    void writeLocal('disabledPrompts', next);
   },
 }));

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { MessageKey } from '../../../lib/i18n';
 import type { Prompt } from '../../../lib/types';
 import { createId } from '../../../lib/utils';
@@ -24,10 +24,8 @@ export default function PromptEditor({
   const { t } = useT();
   const [name, setName] = useState(initial?.name ?? '');
   const [icon, setIcon] = useState(initial?.icon ?? '✨');
-  const [description, setDescription] = useState(initial?.description ?? '');
   const [body, setBody] = useState(initial?.body ?? '');
   const [error, setError] = useState<MessageKey | null>(null);
-  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const duplicateName = existingPrompts.some(
     (prompt) => prompt.name === name.trim() && prompt.id !== initial?.id,
@@ -39,10 +37,6 @@ export default function PromptEditor({
       setError('editor.errorName');
       return;
     }
-    if (trimmedName.includes('/')) {
-      setError('editor.errorNameSlash');
-      return;
-    }
     if (!body.trim()) {
       setError('editor.errorBody');
       return;
@@ -50,12 +44,11 @@ export default function PromptEditor({
 
     const prompt: Prompt = {
       id: isNew || !initial ? createId('prompt') : initial.id,
-      libraryId: 'user',
       name: trimmedName,
       icon: icon.trim() || '✨',
-      description: description.trim(),
       body: body.trim(),
       source: 'user',
+      enabled: initial?.enabled ?? true,
       createdAt: initial?.createdAt ?? Date.now(),
       updatedAt: Date.now(),
     };
@@ -123,22 +116,8 @@ export default function PromptEditor({
         )}
 
         <div>
-          <label className={labelClass} htmlFor="pt-description">
-            {t('editor.description')}
-          </label>
-          <input
-            id="pt-description"
-            className={inputClass}
-            value={description}
-            placeholder={t('editor.descriptionPlaceholder')}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </div>
-
-        <div>
           <span className={`${labelClass} mb-1.5 block`}>{t('editor.body')}</span>
           <textarea
-            ref={bodyRef}
             id="pt-body"
             className={`${inputClass} min-h-48 font-mono text-xs leading-relaxed`}
             value={body}

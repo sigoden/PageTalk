@@ -7,6 +7,9 @@ import { chromium } from 'playwright-core';
 const extensionPath = path.resolve('.output/chrome-mv3');
 const headed = process.env.HEADED === '1';
 
+// Keep in sync with lib/prompts/locales/en.ts.
+const BUILTIN_PROMPT_COUNT = 7;
+
 let lastChatBody = null;
 let server;
 
@@ -165,24 +168,14 @@ async function main() {
 
     const composer = page.locator('textarea.composer-textarea');
     await composer.waitFor({ timeout: 10000 });
+    await page.getByText('Welcome to PageTalk').waitFor({ timeout: 5000 });
+    assert(
+      (await page.locator('[data-prompt-badge]').count()) === BUILTIN_PROMPT_COUNT,
+      'welcome page should show the built-in prompts',
+    );
     console.log('onboarding passed');
 
-    await composer.fill('/');
-    await page.getByText('Should I read it?').first().waitFor({ timeout: 5000 });
-    assert(
-      await page.getByText('What are they arguing about?').first().isVisible(),
-      'forum prompt missing',
-    );
-    await page.getByText('Should I read it?').first().click();
-
-    const value = await composer.inputValue();
-    assert(
-      value.includes('Read the page and answer in English'),
-      `prompt not inserted: ${value}`,
-    );
-    console.log('slash prompt insertion passed');
-
-    await composer.press('Enter');
+    await page.locator('[data-prompt-badge]', { hasText: 'Summarize' }).click();
     await page.getByText('Mock answer.').first().waitFor({ timeout: 15000 });
     assert(
       await page.locator('strong', { hasText: 'Mock answer.' }).first().isVisible(),
@@ -191,13 +184,13 @@ async function main() {
     assert(lastChatBody, 'no chat request captured');
     const bodyText = JSON.stringify(lastChatBody);
     assert(
-      bodyText.includes('Read the page and answer in English'),
+      bodyText.includes('Please provide a concise summary of the following web content'),
       'prompt text not sent to model',
     );
-    console.log('streaming chat passed');
+    console.log('welcome prompt send passed');
 
     await page.getByTitle('Prompt library', { exact: true }).click();
-    await page.getByText('General reading').first().waitFor({ timeout: 5000 });
+    await page.getByText('Summarize').first().waitFor({ timeout: 5000 });
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.fill('#pt-name', '测试提示');
     await page.fill('#pt-body', '这是一个测试 Prompt');
@@ -232,32 +225,56 @@ async function main() {
     await page.getByText('待删除').first().waitFor({ state: 'detached', timeout: 5000 });
     console.log('prompt delete passed');
 
-    await page.getByRole('button', { name: 'Built-in' }).click();
-    const forumGroup = page.locator('div.mb-3', { hasText: 'Forum discussion' }).first();
-    await forumGroup.getByTitle('Disable this library').click();
-    await page.getByTitle('Close').click();
-
-    await composer.fill('/');
-    await page.getByText('Should I read it?').first().waitFor({ timeout: 5000 });
-    assert(
-      (await page.getByText('What are they arguing about?').count()) === 0,
-      'disabled library should be hidden from the slash menu',
-    );
-    await page.keyboard.press('Escape');
-
-    await page.getByTitle('Prompt library', { exact: true }).click();
-    await page.getByRole('button', { name: 'Built-in' }).click();
     await page
-      .locator('div.mb-3', { hasText: 'Forum discussion' })
+      .locator('div.group', { hasText: 'Summarize' })
       .first()
-      .getByTitle('Enable this library')
+      .getByTitle('Disable prompt')
       .click();
     await page.getByTitle('Close').click();
 
-    await composer.fill('/');
-    await page.getByText('What are they arguing about?').first().waitFor({ timeout: 5000 });
-    await page.keyboard.press('Escape');
-    console.log('library toggle passed');
+    page.once('dialog', (dialog) => {
+      void dialog.accept();
+    });
+    await page.getByTitle('New chat').click();
+    await page.getByText('Welcome to PageTalk').waitFor({ timeout: 5000 });
+    assert(
+      (await page.locator('[data-prompt-badge]', { hasText: 'Summarize' }).count()) === 0,
+      'disabled prompt should be hidden from the welcome page',
+    );
+
+    await page.getByTitle('Prompt library', { exact: true }).click();
+    await page
+      .locator('div.group', { hasText: 'Summarize' })
+      .first()
+      .getByTitle('Enable prompt')
+      .click();
+    await page.getByTitle('Close').click();
+    await page
+      .locator('[data-prompt-badge]', { hasText: 'Summarize' })
+      .waitFor({ timeout: 5000 });
+    console.log('prompt toggle passed');
+
+    await page.getByTitle('Prompt library', { exact: true }).click();
+    await page.getByRole('button', { name: 'New', exact: true }).click();
+    await page.fill('#pt-name', '额外一');
+    await page.fill('#pt-body', '额外一正文');
+    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByText('额外一').first().waitFor({ timeout: 5000 });
+
+    await page.getByRole('button', { name: 'New', exact: true }).click();
+    await page.fill('#pt-name', '额外二');
+    await page.fill('#pt-body', '额外二正文');
+    await page.getByRole('button', { name: 'Save prompt' }).click();
+    await page.getByText('额外二').first().waitFor({ timeout: 5000 });
+    await page.getByTitle('Close').click();
+
+    // 7 built-in + 3 user prompts = 10, exactly WELCOME_PROMPT_LIMIT. One more
+    // built-in prompt makes this count cap out and stop meaning "all active".
+    assert(
+      (await page.locator('[data-prompt-badge]').count()) === BUILTIN_PROMPT_COUNT + 3,
+      'welcome page should show all active prompts',
+    );
+    console.log('welcome prompt expansion passed');
 
     await page.getByTitle('Settings').click();
     await page.getByText('Page limit (characters)').waitFor({ timeout: 5000 });
@@ -268,10 +285,12 @@ async function main() {
     await page.getByTitle('Settings').click();
     await page.selectOption('#pt-language', 'zh');
     await page.getByRole('button', { name: 'Save settings' }).click();
+    await page.getByText('欢迎使用 PageTalk').waitFor({ timeout: 5000 });
     await page.getByTitle('设置').click();
     await page.getByText('页面上限（字符）').waitFor({ timeout: 5000 });
     await page.selectOption('#pt-language', 'en');
     await page.getByRole('button', { name: '保存设置' }).click();
+    await page.getByText('Welcome to PageTalk').waitFor({ timeout: 5000 });
     await page.getByTitle('Settings').click();
     await page.getByText('Page limit (characters)').waitFor({ timeout: 5000 });
     await page.getByTitle('Close').click();

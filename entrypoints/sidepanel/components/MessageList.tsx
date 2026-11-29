@@ -6,7 +6,7 @@ import type { ChatMessage } from '../../../lib/types';
 import { formatChars } from '../../../lib/utils';
 import { useT } from '../hooks/useT';
 import { ghostButtonClass } from '../lib/ui';
-import { AlertIcon, CheckIcon, CopyIcon, FileTextIcon, SparklesIcon, TextSelectIcon } from './icons';
+import { AlertIcon, CheckIcon, CopyIcon, FileTextIcon, TextSelectIcon } from './icons';
 
 type Props = {
   messages: ChatMessage[];
@@ -85,21 +85,7 @@ export default function MessageList({
   };
 
   if (messages.length === 0 && !error) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
-          <SparklesIcon className="h-5 w-5" />
-        </div>
-        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-          {t('message.emptyTitle')}
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-          {t('message.emptyBefore')}{' '}
-          <span className="font-mono text-zinc-700 dark:text-zinc-300">/</span>{' '}
-          {t('message.emptyAfter')}
-        </p>
-      </div>
-    );
+    return null;
   }
 
   const lastIndex = messages.length - 1;

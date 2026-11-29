@@ -1,25 +1,12 @@
-import { getLanguage, tFor } from './i18n';
-import type { Language, Library, Prompt } from './types';
+import { getLanguage } from './i18n';
+import type { Language, Prompt } from './types';
 
-export const USER_LIBRARY_ID = 'user';
-
-export function getUserLibrary(language: Language = getLanguage()): Library {
-  const t = tFor(language);
-  return {
-    id: USER_LIBRARY_ID,
-    name: t('library.user.name'),
-    description: t('library.user.description'),
-    source: 'user',
-  };
-}
+export const WELCOME_PROMPT_LIMIT = 10;
 
 export function filterPrompts(prompts: Prompt[], query: string): Prompt[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return prompts;
-  return prompts.filter((prompt) => {
-    const haystack = `${prompt.name} ${prompt.description}`.toLowerCase();
-    return haystack.includes(needle);
-  });
+  return prompts.filter((prompt) => prompt.name.toLowerCase().includes(needle));
 }
 
 export function sortPrompts(
@@ -35,6 +22,15 @@ export function sortPrompts(
   });
 }
 
-export function isPromptUsable(prompt: Prompt, disabledLibraries: string[]): boolean {
-  return prompt.source === 'user' || !disabledLibraries.includes(prompt.libraryId);
+export function selectWelcomePrompts(
+  prompts: Prompt[],
+  usage: Record<string, number>,
+  language: Language = getLanguage(),
+  limit: number = WELCOME_PROMPT_LIMIT,
+): Prompt[] {
+  return sortPrompts(
+    prompts.filter((prompt) => prompt.enabled),
+    usage,
+    language,
+  ).slice(0, limit);
 }

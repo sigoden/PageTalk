@@ -60,11 +60,7 @@ export default function Onboarding({ initial, onComplete }: Props) {
           </li>
           <li className="flex gap-2">
             <span className="text-blue-600 dark:text-blue-400">2.</span>
-            <span>
-              {t('onboarding.step2.before')}{' '}
-              <span className="font-mono text-zinc-800 dark:text-zinc-200">/</span>{' '}
-              {t('onboarding.step2.after')}
-            </span>
+            <span>{t('onboarding.step2')}</span>
           </li>
           <li className="flex gap-2">
             <span className="text-blue-600 dark:text-blue-400">3.</span>
