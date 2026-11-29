@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatStatus } from 'ai';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -72,10 +72,30 @@ export default function MessageList({
   const bottomRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(true);
 
+  const scrollToBottom = () => {
+    bottomRef.current?.scrollIntoView({ block: 'end' });
+  };
+
   useEffect(() => {
     if (!pinned) return;
-    bottomRef.current?.scrollIntoView({ block: 'end' });
+    scrollToBottom();
   }, [messages, status, pinned]);
+
+  // Sending a message always jumps to the newest content, even when the user
+  // scrolled up to read earlier answers. Prompt badge clicks take this path too.
+  const lastUserId = useMemo(
+    () => messages.findLast((message) => message.role === 'user')?.id ?? null,
+    [messages],
+  );
+  const lastUserIdRef = useRef(lastUserId);
+
+  useEffect(() => {
+    if (lastUserId === lastUserIdRef.current) return;
+    lastUserIdRef.current = lastUserId;
+    if (!lastUserId) return;
+    setPinned(true);
+    scrollToBottom();
+  }, [lastUserId]);
 
   const handleScroll = () => {
     const element = scrollRef.current;
