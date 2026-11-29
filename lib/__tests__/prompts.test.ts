@@ -14,7 +14,7 @@ describe('built-in prompts', () => {
     const enPrompts = getBuiltinPrompts('en');
     const zhPrompts = getBuiltinPrompts('zh');
 
-    expect(enPrompts).toHaveLength(6);
+    expect(enPrompts).toHaveLength(4);
     expect(enPrompts.map((prompt) => prompt.id)).toEqual(
       zhPrompts.map((prompt) => prompt.id),
     );

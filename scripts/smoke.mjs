@@ -8,7 +8,7 @@ const extensionPath = path.resolve('.output/chrome-mv3');
 const headed = process.env.HEADED === '1';
 
 // Keep in sync with lib/prompts/locales/en.ts.
-const BUILTIN_PROMPT_COUNT = 6;
+const BUILTIN_PROMPT_COUNT = 4;
 
 let lastChatBody = null;
 let server;
@@ -268,8 +268,8 @@ async function main() {
     await page.getByText('额外二').first().waitFor({ timeout: 5000 });
     await page.getByTitle('Close').click();
 
-    // 7 built-in + 3 user prompts = 10, exactly WELCOME_PROMPT_LIMIT. One more
-    // built-in prompt makes this count cap out and stop meaning "all active".
+    // 4 built-in + 3 user prompts = 7, below WELCOME_PROMPT_LIMIT, so the
+    // welcome page shows every active prompt.
     assert(
       (await page.locator('[data-prompt-badge]').count()) === BUILTIN_PROMPT_COUNT + 3,
       'welcome page should show all active prompts',

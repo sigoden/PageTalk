@@ -10,7 +10,7 @@ Prompts are the shortcut layer: a built-in library you can edit, plus your own. 
 
 - 📄 **Page-aware chat.** Opening the panel reads the current page, converts it to Markdown, and shows a context card you can inspect, detach, or refresh.
 - ⚡ **Prompt shortcuts.** The welcome screen shows up to ten of your most-used active prompts. Click one to send it with the page.
-- 📚 **Prompt library.** Six built-in prompts (summarize, outline, explain simply, translate, critical read, viewpoints) plus unlimited prompts of your own. Enable or disable any prompt; edit or delete your own.
+- 📚 **Prompt library.** Four built-in prompts (summarize, outline, explain simply, translate) plus unlimited prompts of your own. Enable or disable any prompt; edit or delete your own.
 - 🧵 **Per-tab conversations.** Each tab has its own thread. Conversations survive closing and reopening the panel, but reset on navigation, reload, or tab close.
 - 🔌 **OpenAI-compatible providers.** Works with OpenAI, DeepSeek, OpenRouter, Ollama, or any compatible endpoint. Local endpoints can run without an API key.
 - 📝 **Markdown rendering.** Streaming answers render with GitHub-flavoured Markdown, tables, and code blocks.
