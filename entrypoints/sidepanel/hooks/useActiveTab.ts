@@ -14,6 +14,10 @@ export function useActiveTab(): ActiveTab | null {
     let disposed = false;
 
     const refresh = async () => {
+      // Panels are tab-specific: while this one is hidden another tab is active,
+      // so follow the window only once it is visible again.
+      if (document.visibilityState === 'hidden') return;
+
       const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       const active = tabs[0];
       if (!active?.id || disposed) return;
@@ -45,14 +49,19 @@ export function useActiveTab(): ActiveTab | null {
     const onUpdated = () => {
       void refresh();
     };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
 
     browser.tabs.onActivated.addListener(onActivated);
     browser.tabs.onUpdated.addListener(onUpdated);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       disposed = true;
       browser.tabs.onActivated.removeListener(onActivated);
       browser.tabs.onUpdated.removeListener(onUpdated);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

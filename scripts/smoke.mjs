@@ -126,6 +126,16 @@ async function main() {
     const extensionId = new URL(worker.url()).host;
     console.log(`extension id: ${extensionId}`);
 
+    // The global panel must stay disabled so tabs opt in one by one.
+    const panelDeadline = Date.now() + 5000;
+    let panelOptions = await worker.evaluate(() => chrome.sidePanel.getOptions({}));
+    while (panelOptions.enabled !== false && Date.now() < panelDeadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      panelOptions = await worker.evaluate(() => chrome.sidePanel.getOptions({}));
+    }
+    assert(panelOptions.enabled === false, 'global side panel should be disabled');
+    console.log('per-tab side panel passed');
+
     const page = await context.newPage();
     page.on('pageerror', (error) => console.error('[pageerror]', error.message));
     page.on('console', (message) => {
