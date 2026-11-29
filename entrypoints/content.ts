@@ -1,5 +1,5 @@
 import { Readability } from '@mozilla/readability';
-import TurndownService from 'turndown';
+import { htmlToMarkdown } from '../lib/markdown';
 
 const READY_FLAG = '__pagetalkContentScriptReady';
 const DOC_ID = '__pagetalkDocId';
@@ -20,12 +20,7 @@ function readPage(docId: string) {
     const cloned = document.cloneNode(true) as Document;
     const article = new Readability(cloned, { charThreshold: 200 }).parse();
     if (article?.content) {
-      const turndown = new TurndownService({
-        headingStyle: 'atx',
-        codeBlockStyle: 'fenced',
-        bulletListMarker: '-',
-      });
-      markdown = turndown.turndown(article.content);
+      markdown = htmlToMarkdown(article.content);
       title = article.title || title;
       byline = article.byline ?? undefined;
       excerpt = article.excerpt ?? undefined;
