@@ -21,5 +21,9 @@ export default defineConfig({
   },
   vite: () => ({
     plugins: [tailwindcss()],
+    build: {
+      // The side panel bundle (AI SDK + React) is ~800 kB; keep the limit above it.
+      chunkSizeWarningLimit: 1024,
+    },
   }),
 });
