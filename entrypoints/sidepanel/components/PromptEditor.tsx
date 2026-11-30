@@ -78,8 +78,8 @@ export default function PromptEditor({
         </button>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3">
-        <div className="flex gap-2">
+      <div className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto px-3 py-3">
+        <div className="flex shrink-0 gap-2">
           <div className="w-16 shrink-0">
             <label className={labelClass} htmlFor="pt-icon">
               {t('editor.icon')}
@@ -110,16 +110,16 @@ export default function PromptEditor({
         </div>
 
         {duplicateName && (
-          <p className="text-[11px] text-amber-600 dark:text-amber-400">
+          <p className="shrink-0 text-[11px] text-amber-600 dark:text-amber-400">
             {t('editor.duplicate')}
           </p>
         )}
 
-        <div>
-          <span className={`${labelClass} mb-1.5 block`}>{t('editor.body')}</span>
+        <div className="flex min-h-48 flex-1 flex-col">
+          <span className={`${labelClass} mb-1.5 block shrink-0`}>{t('editor.body')}</span>
           <textarea
             id="pt-body"
-            className={`${inputClass} min-h-48 font-mono text-xs leading-relaxed`}
+            className={`${inputClass} min-h-0 flex-1 resize-none font-mono text-xs leading-relaxed`}
             value={body}
             placeholder={t('editor.bodyPlaceholder')}
             onChange={(event) => {
@@ -129,7 +129,7 @@ export default function PromptEditor({
           />
         </div>
 
-        {error && <p className="text-xs text-red-500">{t(error)}</p>}
+        {error && <p className="shrink-0 text-xs text-red-500">{t(error)}</p>}
       </div>
 
       <div className="flex justify-end gap-2 border-t border-zinc-200 px-3 py-2 dark:border-zinc-800">
